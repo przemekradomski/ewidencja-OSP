@@ -1,4 +1,4 @@
-# Ewidencja OSP — aplikacja mobilna
+# Ewidencja OSP - aplikacja mobilna
 
 Aplikacja Android/iOS zbudowana w React Native i Expo.
 
@@ -14,11 +14,11 @@ Jeśli zmienisz adres API, zrestartuj Expo. W telefonie i komputerze musi dział
 
 ## Struktura
 
-- `App.js` — stan aplikacji i przełączanie stron.
-- `src/Components` — wspólne kontrolki i karty.
-- `src/Pages` — logowanie, pulpit, wydarzenia, wyjazdy, wozy, pomoc i formularz.
-- `src/api` — komunikacja REST i mapowanie odpowiedzi backendu na widoki aplikacji.
-- `src/constants.js` — stałe interfejsu i kolory.
-- `src/styles.js` — style React Native.
+- `App.js` - stan aplikacji i przełączanie stron.
+- `src/Components` - wspólne kontrolki i karty.
+- `src/Pages` - logowanie, pulpit, wydarzenia, wyjazdy, wozy, pomoc i formularz.
+- `src/api` - komunikacja REST i mapowanie odpowiedzi backendu na widoki aplikacji.
+- `src/constants.js` - stałe interfejsu i kolory.
+- `src/styles.js` - style React Native.
 
 Token logowania jest przechowywany w bezpiecznym schowku urządzenia. Aplikacja pobiera profil, wydarzenia, wyjazdy i pojazdy z REST API; formularze zapisują nowe wydarzenia i wyjazdy w backendzie.

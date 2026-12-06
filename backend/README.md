@@ -54,12 +54,12 @@ Endpoint działa tylko wtedy, gdy baza nie zawiera jeszcze jednostki. Zwrócony 
 
 ## Główne endpointy
 
-- `POST /api/v1/auth/login` — logowanie i pobranie tokenu.
-- `GET /api/v1/me` — konto, jednostki i role.
-- `/api/v1/units/{unitId}/members` — lista członków (prezes, naczelnik lub opiekun MDP) i dodawanie członków (prezes lub naczelnik).
-- `/api/v1/units/{unitId}/events` — wydarzenia; dodawanie przez prezesa, naczelnika lub opiekuna MDP.
-- `/api/v1/units/{unitId}/vehicles` — wozy; dodawanie przez prezesa lub naczelnika.
-- `/api/v1/units/{unitId}/trips` — ewidencja wyjazdów dla członków OSP, prezesa i naczelnika.
+- `POST /api/v1/auth/login` - logowanie i pobranie tokenu.
+- `GET /api/v1/me` - konto, jednostki i role.
+- `/api/v1/units/{unitId}/members` - lista członków (prezes, naczelnik lub opiekun MDP) i dodawanie członków (prezes lub naczelnik).
+- `/api/v1/units/{unitId}/events` - wydarzenia; dodawanie przez prezesa, naczelnika lub opiekuna MDP.
+- `/api/v1/units/{unitId}/vehicles` - wozy; dodawanie przez prezesa lub naczelnika.
+- `/api/v1/units/{unitId}/trips` - ewidencja wyjazdów dla członków OSP, prezesa i naczelnika.
 
 Role są przypisane do członkostwa w jednostce. Jedna osoba może mieć kilka ról. Nowe hasła są przechowywane jako PBKDF2-HMAC-SHA256 z unikalną solą i 600 000 iteracji; logowanie obsługuje też istniejące skróty BCrypt. Tokeny JWT są ważne przez godzinę.
 

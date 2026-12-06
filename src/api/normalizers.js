@@ -16,11 +16,11 @@ export function normalizeEvent(event) {
     title: event.title,
     type: event.eventType,
     startsAt: event.startsAt,
-    day: startsAt ? new Intl.DateTimeFormat('pl-PL', { day: '2-digit' }).format(startsAt) : '—',
+    day: startsAt ? new Intl.DateTimeFormat('pl-PL', { day: '2-digit' }).format(startsAt) : '-',
     month: startsAt ? monthFormatter.format(startsAt).replace('.', '').toLocaleUpperCase('pl-PL') : '',
     time: startsAt ? `${timeFormatter.format(startsAt)}${endsAt ? `–${timeFormatter.format(endsAt)}` : ''}` : '',
     place: event.location,
-    crew: '—',
+    crew: '-',
     status: statusLabels[event.status] || event.status,
     tone: event.status === 'COMPLETED' ? 'green' : 'amber',
   };

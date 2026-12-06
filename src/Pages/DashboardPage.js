@@ -9,7 +9,7 @@ export default function DashboardPage({ events, trips, vehicles = [], onAddTrip,
       <View style={styles.readinessHeader}><Eyebrow>GOTOWOŚĆ OPERACYJNA</Eyebrow><Text style={styles.readyBadge}>{vehicles.length && vehicles.every((vehicle) => vehicle.ready) ? 'Gotowa' : 'Sprawdź'}</Text></View>
       <View style={styles.statsRow}>
         <View style={styles.stat}><Text style={styles.statValue}>{String(vehicles.length).padStart(2, '0')}</Text><Text style={styles.statLabel}>wozy w podziale</Text></View>
-        <View style={styles.stat}><Text style={styles.statValue}>—</Text><Text style={styles.statLabel}>druhów</Text></View>
+        <View style={styles.stat}><Text style={styles.statValue}>-</Text><Text style={styles.statLabel}>druhów</Text></View>
         <View style={styles.stat}><Text style={styles.statValue}>{trips.length}</Text><Text style={styles.statLabel}>wyjazdy w ewidencji</Text></View>
       </View>
     </View>
