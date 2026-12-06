@@ -1,13 +1,14 @@
 {
   "expo": {
-    "name": "ewidencja-OSP",
-    "slug": "ewidencja-OSP",
+    "name": "Ewidencja OSP",
+    "slug": "ewidencja-osp",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "pl.ewideniaosp.mobile"
     },
     "android": {
       "adaptiveIcon": {
@@ -15,10 +16,14 @@
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
-      }
+      },
+      "package": "pl.ewideniaosp.mobile"
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": [
+      "expo-secure-store"
+    ]
   }
 }

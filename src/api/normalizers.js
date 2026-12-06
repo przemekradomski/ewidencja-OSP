@@ -1,0 +1,63 @@
+const monthFormatter = new Intl.DateTimeFormat('pl-PL', { month: 'short' });
+const timeFormatter = new Intl.DateTimeFormat('pl-PL', { hour: '2-digit', minute: '2-digit' });
+
+function safeDate(value) {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+export function normalizeEvent(event) {
+  const startsAt = safeDate(event.startsAt);
+  const endsAt = event.endsAt ? safeDate(event.endsAt) : null;
+  const statusLabels = { PLANNED: 'Planowane', COMPLETED: 'Zakończone', CANCELLED: 'Odwołane' };
+
+  return {
+    id: event.id,
+    title: event.title,
+    type: event.eventType,
+    startsAt: event.startsAt,
+    day: startsAt ? new Intl.DateTimeFormat('pl-PL', { day: '2-digit' }).format(startsAt) : '—',
+    month: startsAt ? monthFormatter.format(startsAt).replace('.', '').toLocaleUpperCase('pl-PL') : '',
+    time: startsAt ? `${timeFormatter.format(startsAt)}${endsAt ? `–${timeFormatter.format(endsAt)}` : ''}` : '',
+    place: event.location,
+    crew: '—',
+    status: statusLabels[event.status] || event.status,
+    tone: event.status === 'COMPLETED' ? 'green' : 'amber',
+  };
+}
+
+export function normalizeTrip(trip) {
+  const occurredAt = safeDate(trip.occurredAt);
+  const incidentType = trip.incidentType || 'Wyjazd alarmowy';
+  const type = incidentType.toLocaleLowerCase('pl-PL');
+  const kind = type.includes('pożar') ? 'fire'
+    : type.includes('medycz') || type.includes('zachor') ? 'medical'
+      : type.includes('fałszy') ? 'falseAlarm'
+        : type.includes('drzew') || type.includes('wiatr') ? 'wind'
+          : type.includes('koliz') || type.includes('wypad') ? 'car' : 'other';
+  const status = trip.status === 'COMPLETED' ? 'Zakończony' : trip.status === 'CANCELLED' ? 'Odwołany' : 'W toku';
+
+  return {
+    id: trip.id,
+    incidentNo: trip.incidentNo,
+    title: incidentType,
+    kind,
+    time: occurredAt
+      ? new Intl.DateTimeFormat('pl-PL', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }).format(occurredAt)
+      : '',
+    details: [trip.address, trip.details, status].filter(Boolean).join(' · '),
+    completed: trip.status === 'COMPLETED' || trip.status === 'CANCELLED',
+  };
+}
+
+export function normalizeVehicle(vehicle) {
+  return {
+    id: vehicle.id,
+    group: vehicle.callSign,
+    desc: vehicle.category,
+    name: vehicle.name,
+    spec: [vehicle.category, vehicle.registration].filter(Boolean).join(' · '),
+    water: vehicle.seats ? `${vehicle.seats} miejsc` : 'Brak danych o liczbie miejsc',
+    ready: vehicle.status === 'READY',
+  };
+}
