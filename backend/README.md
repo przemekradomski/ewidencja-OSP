@@ -20,19 +20,19 @@ Kontener PostgreSQL jest dostępny na porcie skonfigurowanym w `backend/.env`. W
 
 ## Pierwsze uruchomienie
 
-Pierwsze konto administratora i prezesa oraz jednostkę utwórz z konsoli skryptem. Klucz `OSP_BOOTSTRAP_KEY` jest pobierany z `backend/.env` przez bezpieczne pytanie w terminalu:
-
-```powershell
-python .\create_admin.py --bootstrap
-```
-
-Skrypt tworzy jednostkę i pierwsze konto Administratora/Prezesa. Dla bazy, która jest już skonfigurowana, utwórz kolejne konto administratora poleceniem:
+Uruchom skrypt bez parametrów, aby wybrać pierwszą konfigurację albo dodanie kolejnego administratora:
 
 ```powershell
 python .\create_admin.py
 ```
 
-W tym trybie zaloguj się istniejącym kontem administratora, wybierz jednostkę i wpisz dane nowego konta. Skrypt łączy się z API i nie potrzebuje haseł do bazy. Używa biblioteki standardowej Pythona.
+Wybierz `1`, aby utworzyć pierwszą jednostkę oraz konto Administratora/Prezesa. Skrypt poprosi o dane jednostki i konta, a klucz `OSP_BOOTSTRAP_KEY` pobierze z `backend/.env` przez bezpieczne pytanie w terminalu. Możesz też uruchomić ten tryb bezpośrednio:
+
+```powershell
+python .\create_admin.py --bootstrap
+```
+
+Skrypt tworzy jednostkę i pierwsze konto Administratora/Prezesa. Dla bazy, która jest już skonfigurowana, wybierz `2` albo uruchom skrypt i zaloguj się istniejącym kontem administratora. Następnie wybierz jednostkę i podaj dane nowego konta. Skrypt łączy się z API i nie potrzebuje haseł do bazy. Używa biblioteki standardowej Pythona.
 
 Bootstrap działa tylko wtedy, gdy baza nie zawiera jeszcze jednostki. Można go też wywołać bezpośrednio przez API:
 

@@ -134,7 +134,16 @@ def main():
         if args.bootstrap:
             bootstrap_first_admin(base_url)
         else:
-            add_admin_to_existing_system(base_url)
+            print("Wybierz sposób utworzenia konta administratora:")
+            print("  1. Pierwsze uruchomienie: utwórz jednostkę i pierwsze konto administratora")
+            print("  2. Dodaj konto administratora do istniejącej jednostki")
+            mode = input("Wybór [1/2]: ").strip()
+            if mode == "1":
+                bootstrap_first_admin(base_url)
+            elif mode == "2":
+                add_admin_to_existing_system(base_url)
+            else:
+                raise RuntimeError("Wybierz 1 dla pierwszego uruchomienia albo 2 dla istniejącego systemu.")
     except (RuntimeError, KeyError) as error:
         print(f"\nBłąd: {error}", file=sys.stderr)
         return 1
