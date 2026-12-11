@@ -16,5 +16,20 @@ services:
       timeout: 5s
       retries: 10
 
+  api:
+    build:
+      context: .
+      dockerfile: rust/Dockerfile
+    restart: unless-stopped
+    environment:
+      DB_URL: ${DB_URL:?Set DB_URL to the PostgreSQL server for ewidencja_osp}
+      DB_USERNAME: ${DB_USERNAME:?Set DB_USERNAME in backend/.env}
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in backend/.env}
+      JWT_SECRET: ${JWT_SECRET:?Set a Base64 JWT_SECRET in backend/.env}
+      OSP_BOOTSTRAP_KEY: ${OSP_BOOTSTRAP_KEY:-}
+      SERVER_PORT: 8080
+    ports:
+      - "${SERVER_PORT:-8080}:8080"
+
 volumes:
   osp_postgres_data:

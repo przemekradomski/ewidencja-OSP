@@ -78,15 +78,39 @@ def bootstrap_first_admin(base_url):
     full_name, email, password = ask_account_details()
     if not key or not unit_name or not town:
         raise RuntimeError("Klucz, nazwa jednostki i miejscowość są wymagane.")
-    api_call(base_url, "POST", "/api/v1/auth/bootstrap", {
+    payload = {
         "bootstrapKey": key,
         "unitName": unit_name,
         "town": town,
         "fullName": full_name,
         "email": email,
         "password": password,
-    })
+    }
+    try:
+        api_call(base_url, "POST", "/api/v1/auth/bootstrap", payload)
+    except RuntimeError as error:
+        if "API zwróciło 409" not in str(error) or "Pierwsza jednostka została już skonfigurowana" not in str(error):
+            raise
+        print("\nJednostka już istnieje. Próbuję odzyskać konto administratora dla istniejącej jednostki.")
+        recover_admin(base_url, key, full_name, email, password)
+        return
     print(f"\nUtworzono konto administratora {email} oraz jednostkę {unit_name}.")
+
+
+def recover_admin(base_url, key=None, full_name=None, email=None, password=None):
+    print("\nOdzyskiwanie administratora nie tworzy nowej jednostki.")
+    key = key or getpass.getpass("Klucz OSP_BOOTSTRAP_KEY z backend/.env: ")
+    if full_name is None or email is None or password is None:
+        full_name, email, password = ask_account_details()
+    if not key:
+        raise RuntimeError("Klucz OSP_BOOTSTRAP_KEY jest wymagany.")
+    api_call(base_url, "POST", "/api/v1/auth/admin-recovery", {
+        "bootstrapKey": key,
+        "fullName": full_name,
+        "email": email,
+        "password": password,
+    })
+    print(f"\nOdzyskano konto administratora {email} w istniejącej jednostce.")
 
 
 def add_admin_to_existing_system(base_url):
@@ -122,10 +146,16 @@ def add_admin_to_existing_system(base_url):
 
 def main():
     parser = argparse.ArgumentParser(description="Dodawanie kont administratora OSP przez API.")
-    parser.add_argument(
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
         "--bootstrap",
         action="store_true",
         help="utwórz pierwszą jednostkę i pierwsze konto administratora w pustej bazie",
+    )
+    modes.add_argument(
+        "--recover",
+        action="store_true",
+        help="odzyskaj konto administratora w istniejącej jednostce, jeśli nie ma aktywnego admina",
     )
     parser.add_argument("--server", default="http://localhost:8080", help="adres backendu (domyślnie: http://localhost:8080)")
     args = parser.parse_args()
@@ -133,17 +163,22 @@ def main():
         base_url = secure_base_url(args.server)
         if args.bootstrap:
             bootstrap_first_admin(base_url)
+        elif args.recover:
+            recover_admin(base_url)
         else:
             print("Wybierz sposób utworzenia konta administratora:")
             print("  1. Pierwsze uruchomienie: utwórz jednostkę i pierwsze konto administratora")
             print("  2. Dodaj konto administratora do istniejącej jednostki")
-            mode = input("Wybór [1/2]: ").strip()
+            print("  3. Odzyskaj konto administratora, gdy usunięto ostatniego admina")
+            mode = input("Wybór [1/2/3]: ").strip()
             if mode == "1":
                 bootstrap_first_admin(base_url)
             elif mode == "2":
                 add_admin_to_existing_system(base_url)
+            elif mode == "3":
+                recover_admin(base_url)
             else:
-                raise RuntimeError("Wybierz 1 dla pierwszego uruchomienia albo 2 dla istniejącego systemu.")
+                raise RuntimeError("Wybierz 1, 2 albo 3.")
     except (RuntimeError, KeyError) as error:
         print(f"\nBłąd: {error}", file=sys.stderr)
         return 1

@@ -1,66 +1,29 @@
 # Backend Ewidencji OSP
 
-REST API w Kotlinie i Spring Boot 4.2 z bazą PostgreSQL. Schemat tworzy Flyway podczas uruchomienia.
-
-## Wymagania
-
-- JDK 26 (kod wynikowy jest ustawiony na Java 21)
-- Docker Desktop z Compose
+Serwer Rust znajduje się w [`rust`](rust/README.md). Udostępnia API `/api/v1` używane przez aplikację mobilną, zapisuje dane w PostgreSQL oraz wykonuje migracje przy starcie.
 
 ## Uruchomienie lokalne na Windows
 
-Upewnij się, że plik `.env` istnieje w katalogu `backend`. W PowerShellu, w tym katalogu, uruchom:
+Wymagany jest Docker Desktop. W `backend/.env` ustaw `DB_URL` wskazujący serwer PostgreSQL, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET` (Base64, minimum 32 bajty po dekodowaniu) oraz `OSP_BOOTSTRAP_KEY`. `DB_URL` może mieć prefiks `jdbc:`, a API zawsze wybiera bazę `ewidencja_osp`. Z katalogu `backend` uruchom API:
 
 ```powershell
-docker compose up -d db
-.\gradlew.bat bootRun
+docker compose up -d --build api
 ```
 
-Kontener PostgreSQL jest dostępny na porcie skonfigurowanym w `backend/.env`. W tym pliku ustaw `DB_URL` oraz `DB_USERNAME`. API działa pod `http://localhost:8080`. Z emulatora Androida użyj adresu `http://10.0.2.2:8080`.
+Compose zbuduje serwer Rust w kontenerze, więc lokalna instalacja Cargo nie jest potrzebna. API łączy się wyłącznie z serwerem wskazanym przez `DB_URL`, a następnie z bazą `ewidencja_osp`. Lokalna usługa `db` w Compose nie jest używana przez API. Serwer nasłuchuje na `http://localhost:8080`; z emulatora Androida użyj `http://10.0.2.2:8080`.
 
-## Pierwsze uruchomienie
+Pierwsze konto utworzysz skryptem `python .\create_admin.py --bootstrap` z katalogu `backend`. Jeśli jednostka już istnieje, `--bootstrap` automatycznie przejdzie do odzyskiwania administratora. Możesz też uruchomić `python .\create_admin.py --recover`. Odzyskiwanie używa `OSP_BOOTSTRAP_KEY`, nie tworzy drugiej jednostki i działa tylko wtedy, gdy w bazie nie ma aktywnego administratora. Jeśli podany e-mail już istnieje, skrypt odblokuje to konto, ustawi nowe hasło i ponownie przypisze mu rolę Administratora.
 
-Uruchom skrypt bez parametrów, aby wybrać pierwszą konfigurację albo dodanie kolejnego administratora:
+Po zmianie backendu przebuduj i uruchom API: `docker compose up -d --build api` z katalogu `backend`.
 
-```powershell
-python .\create_admin.py
-```
+## API
 
-Wybierz `1`, aby utworzyć pierwszą jednostkę oraz konto Administratora/Prezesa. Skrypt poprosi o dane jednostki i konta, a klucz `OSP_BOOTSTRAP_KEY` pobierze z `backend/.env` przez bezpieczne pytanie w terminalu. Możesz też uruchomić ten tryb bezpośrednio:
+- `POST /api/v1/auth/bootstrap`, `POST /api/v1/auth/admin-recovery` i `POST /api/v1/auth/login` — pierwsza konfiguracja, odzyskiwanie administratora i logowanie.
+- `GET /api/v1/me` — konto, jednostki i role.
+- `/api/v1/admin/units` — jednostki dla administratora.
+- `/api/v1/units/{unitId}/members` — członkowie, role oraz dezaktywacja członkostwa.
+- `/api/v1/units/{unitId}/events`, `/vehicles` i `/trips` — wydarzenia, pojazdy i wyjazdy.
 
-```powershell
-python .\create_admin.py --bootstrap
-```
+Nowe hasła są hashowane PBKDF2-HMAC-SHA256 z 600 000 iteracji; istniejące skróty BCrypt nadal działają. Tokeny JWT są ważne przez godzinę.
 
-Skrypt tworzy jednostkę i pierwsze konto Administratora/Prezesa. Dla bazy, która jest już skonfigurowana, wybierz `2` albo uruchom skrypt i zaloguj się istniejącym kontem administratora. Następnie wybierz jednostkę i podaj dane nowego konta. Skrypt łączy się z API i nie potrzebuje haseł do bazy. Używa biblioteki standardowej Pythona.
-
-Bootstrap działa tylko wtedy, gdy baza nie zawiera jeszcze jednostki. Można go też wywołać bezpośrednio przez API:
-
-```http
-POST /api/v1/auth/bootstrap
-Content-Type: application/json
-
-{
-  "bootstrapKey": "wartość OSP_BOOTSTRAP_KEY",
-  "unitName": "OSP Wołomin",
-  "town": "Wołomin",
-  "fullName": "Imię i nazwisko",
-  "email": "prezes@example.org",
-  "password": "co najmniej 12 znaków"
-}
-```
-
-Endpoint działa tylko wtedy, gdy baza nie zawiera jeszcze jednostki. Zwrócony token Bearer wysyłaj w nagłówku `Authorization`.
-
-## Główne endpointy
-
-- `POST /api/v1/auth/login` - logowanie i pobranie tokenu.
-- `GET /api/v1/me` - konto, jednostki i role.
-- `/api/v1/units/{unitId}/members` - lista członków (prezes, naczelnik lub opiekun MDP) i dodawanie członków (prezes lub naczelnik).
-- `/api/v1/units/{unitId}/events` - wydarzenia; dodawanie przez prezesa, naczelnika lub opiekuna MDP.
-- `/api/v1/units/{unitId}/vehicles` - wozy; dodawanie przez prezesa lub naczelnika.
-- `/api/v1/units/{unitId}/trips` - ewidencja wyjazdów dla członków OSP, prezesa i naczelnika.
-
-Role są przypisane do członkostwa w jednostce. Jedna osoba może mieć kilka ról. Nowe hasła są przechowywane jako PBKDF2-HMAC-SHA256 z unikalną solą i 600 000 iteracji; logowanie obsługuje też istniejące skróty BCrypt. Tokeny JWT są ważne przez godzinę.
-
-Wartości w `.env.example` służą wyłącznie do lokalnego uruchomienia. Wdrożenie publiczne wymaga osobnych haseł, kluczy i HTTPS.
+Źródła Kotlin/Spring Boot zachowano na czas migracji; Rust jest serwerem opisanym w instrukcji uruchomienia.

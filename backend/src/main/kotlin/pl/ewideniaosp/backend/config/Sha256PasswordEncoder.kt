@@ -13,13 +13,15 @@ class Sha256PasswordEncoder : PasswordEncoder {
     private val random = SecureRandom()
     private val legacyEncoder = BCryptPasswordEncoder()
 
-    override fun encode(rawPassword: CharSequence): String {
+    override fun encode(rawPassword: CharSequence?): String? {
+        requireNotNull(rawPassword) { "rawPassword cannot be null" }
         val salt = ByteArray(SALT_BYTES).also(random::nextBytes)
         val derivedKey = derive(rawPassword, salt, ITERATIONS)
         return "$PREFIX\$$ITERATIONS\$${Base64.getEncoder().withoutPadding().encodeToString(salt)}\$${Base64.getEncoder().withoutPadding().encodeToString(derivedKey)}"
     }
 
-    override fun matches(rawPassword: CharSequence, encodedPassword: String): Boolean {
+    override fun matches(rawPassword: CharSequence?, encodedPassword: String?): Boolean {
+        if (rawPassword == null || encodedPassword == null) return false
         if (encodedPassword.startsWith("$2a$") || encodedPassword.startsWith("$2b$") || encodedPassword.startsWith("$2y$")) {
             return legacyEncoder.matches(rawPassword, encodedPassword)
         }
