@@ -35,7 +35,7 @@ use crate::{
         new_hash
     }
 };
-const ROLES: &[&str] = &["ADMIN", "MDP", "CZLONEK_OSP", "NACZELNIK", "PREZES", "OPIEKUN_MDP"];
+const ROLES: &[&str] = &["ADMIN", "MDP", "CZLONEK_OSP", "NACZELNIK", "PREZES", "OPIEKUN_MDP", "GOSPODARZ", "GMINA"];
 pub(crate) async fn members(State(a):State<App>, h:HeaderMap, Path(unit):Path<Uuid>)->ApiResult<Json<Vec<Member>>>{
     let uid=auth(&h, &a.jwt_key)?;
     require(&a.db, uid, unit, &["ADMIN", "PREZES", "NACZELNIK", "OPIEKUN_MDP"]).await?;

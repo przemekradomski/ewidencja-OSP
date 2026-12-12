@@ -1,21 +1,48 @@
-import { Text, View } from 'react-native';
-import { tabs } from '../constants';
-import { styles } from '../styles';
+import { Pressable, Text, View } from 'react-native';
+import { ScreenHeader, SectionTitle } from '../Components/Controls';
 import Icon from '../Components/Icon';
+import { buttonGuide, tabGuide, COLORS } from '../constants';
+import { styles } from '../styles';
 
-const guides = [
-  ['log-in-outline', 'Zaloguj się', 'Sprawdza dane konta i przenosi do pulpitu jednostki.'],
-  ['flame-outline', 'Dodaj wyjazd', 'Otwiera formularz zdarzenia, czasu wyjazdu, pojazdu i załogi.'],
-  ['calendar-outline', 'Dodaj wydarzenie', 'Pozwala zaplanować termin, miejsce i obsadę zabezpieczenia lub szkolenia.'],
-];
-const descriptions = { home: 'Gotowość i najważniejsze informacje.', events: 'Plan zabezpieczeń oraz szkoleń.', trips: 'Historia interwencji jednostki.', vehicles: 'Lista pojazdów według typu.', help: 'Opisy funkcji i przycisków.' };
-
-export default function HelpPage() {
+export default function HelpPage({ onMenu, onLogout }) {
   return <>
-    <Text style={styles.helpTitle}>Najważniejsze przyciski</Text>
-    {guides.map(([icon, title, description]) => <View key={title} style={styles.helpCard}><Icon name={icon} size={19} color="#c93235" style={styles.helpIcon} /><View style={{ flex: 1 }}><Text style={styles.helpCardTitle}>{title}</Text><Text style={styles.eventType}>{description}</Text></View></View>)}
-    <Text style={styles.helpTitle}>Menu zawsze pod ręką</Text>
-    <View style={styles.menuHelp}>{tabs.map((tab) => <View key={tab.id} style={styles.menuHelpRow}><Icon name={tab.icon} size={15} color="#697585" style={{ marginRight: 8 }} /><Text style={styles.menuHelpName}>{tab.label}</Text><Text style={styles.eventType}>{descriptions[tab.id]}</Text></View>)}</View>
-    <View style={styles.helpHintRow}><Icon name="search-outline" size={15} color="#7d8795" /><Text style={styles.helpHint}>Szukaj i filtry zawężają listy. Dotknij karty ze strzałką, aby zobaczyć szczegóły wpisu.</Text></View>
+    <ScreenHeader eyebrow="KRÓTKI PRZEWODNIK" title="Jak działa Ewidencja OSP?" onMenu={onMenu} />
+
+    <SectionTitle title="Najważniejsze przyciski" />
+    {buttonGuide.map((guide) => (
+      <View key={guide.title} style={styles.card}>
+        <View style={styles.helpCard}>
+          <View style={styles.helpIcon}><Icon name={guide.icon} size={19} color={COLORS.RED} /></View>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.cardTitle}>{guide.title}</Text>
+            <Text style={styles.cardMeta}>{guide.description}</Text>
+          </View>
+        </View>
+      </View>
+    ))}
+
+    <SectionTitle title="Menu zawsze pod ręką" />
+    <View style={[styles.card, { paddingVertical: 4, paddingHorizontal: 14 }]}>
+      {tabGuide.map((tab, index) => (
+        <View key={tab.label} style={[styles.guideRow, index === tabGuide.length - 1 && { borderBottomWidth: 0 }]}>
+          <Text style={styles.guideName}>{tab.label}</Text>
+          <Text style={styles.guideDesc}>{tab.description}</Text>
+        </View>
+      ))}
+    </View>
+
+    <View style={[styles.card, { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 12 }]}>
+      <View style={styles.helpIcon}><Icon name="search-outline" size={19} color={COLORS.RED} /></View>
+      <Text style={[styles.cardMeta, { flex: 1, marginTop: 0 }]}>
+        Szukaj i filtry zawężają listy. Dotknij karty ze strzałką, aby zobaczyć szczegóły wpisu.
+      </Text>
+    </View>
+
+    {onLogout ? (
+      <Pressable onPress={onLogout} accessibilityRole="button" style={styles.secondaryButton}>
+        <Icon name="log-out-outline" size={19} color={COLORS.INK} style={{ marginRight: 8 }} />
+        <Text style={styles.secondaryText}>Wyloguj się</Text>
+      </Pressable>
+    ) : null}
   </>;
 }

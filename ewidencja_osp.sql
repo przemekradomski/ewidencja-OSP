@@ -45,7 +45,49 @@ INSERT INTO roles (code, name) VALUES
     ('NACZELNIK', 'Naczelnik'),
     ('PREZES', 'Prezes'),
     ('OPIEKUN_MDP', 'Opiekun MDP'),
-    ('ADMIN', 'Administrator');
+    ('ADMIN', 'Administrator'),
+    ('GOSPODARZ', 'Gospodarz OSP'),
+    ('GMINA', 'Gmina');
+
+CREATE TABLE permissions (
+    code VARCHAR(64) PRIMARY KEY,
+    name VARCHAR(160) NOT NULL
+);
+
+INSERT INTO permissions (code, name) VALUES
+    ('DAY_GOSPODARCZY_CREATE', 'Dodawanie dnia gospodarczego w remizie'),
+    ('TRIP_CREATE', 'Dodawanie wyjazdu'),
+    ('EKWIVALENT_SETTLE', 'Rozliczanie meldunków do ekwiwalentu'),
+    ('FUEL_CARD_SETTLE', 'Rozliczanie kart paliwowych');
+
+CREATE TABLE role_permissions (
+    role_id SMALLINT NOT NULL REFERENCES roles(id) ON DELETE CASCADE,
+    permission_code VARCHAR(64) NOT NULL REFERENCES permissions(code) ON DELETE CASCADE,
+    PRIMARY KEY (role_id, permission_code)
+);
+
+INSERT INTO role_permissions (role_id, permission_code)
+SELECT r.id, v.permission_code
+FROM (VALUES
+    ('GOSPODARZ', 'DAY_GOSPODARCZY_CREATE'),
+    ('CZLONEK_OSP', 'TRIP_CREATE'),
+    ('CZLONEK_OSP', 'EKWIVALENT_SETTLE'),
+    ('GMINA', 'EKWIVALENT_SETTLE'),
+    ('GMINA', 'FUEL_CARD_SETTLE'),
+    ('PREZES', 'DAY_GOSPODARCZY_CREATE'),
+    ('PREZES', 'TRIP_CREATE'),
+    ('PREZES', 'EKWIVALENT_SETTLE'),
+    ('PREZES', 'FUEL_CARD_SETTLE'),
+    ('NACZELNIK', 'DAY_GOSPODARCZY_CREATE'),
+    ('NACZELNIK', 'TRIP_CREATE'),
+    ('NACZELNIK', 'EKWIVALENT_SETTLE'),
+    ('NACZELNIK', 'FUEL_CARD_SETTLE'),
+    ('ADMIN', 'DAY_GOSPODARCZY_CREATE'),
+    ('ADMIN', 'TRIP_CREATE'),
+    ('ADMIN', 'EKWIVALENT_SETTLE'),
+    ('ADMIN', 'FUEL_CARD_SETTLE')
+) AS v(role_code, permission_code)
+JOIN roles r ON r.code = v.role_code;
 
 CREATE TABLE membership_roles (
     id UUID PRIMARY KEY,

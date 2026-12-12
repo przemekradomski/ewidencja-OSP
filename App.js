@@ -1,15 +1,20 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, SafeAreaView, ScrollView, StatusBar, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, SafeAreaView, ScrollView, StatusBar, Text } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
-import { AppHeader, BottomTabs } from './src/Components/Controls';
-import { COLORS } from './src/constants';
+import { COLORS, initialEvents, initialTrips, initialVehicles } from './src/constants';
 import { api } from './src/api/client';
 import { normalizeEvent, normalizeTrip, normalizeVehicle } from './src/api/normalizers';
+import Drawer from './src/Components/Drawer';
 import LoginPage from './src/Pages/LoginPage';
 import DashboardPage from './src/Pages/DashboardPage';
 import EventsPage from './src/Pages/EventsPage';
 import TripsPage from './src/Pages/TripsPage';
-import VehiclesPage from './src/Pages/VehiclesPage';
+import EquipmentPage from './src/Pages/EquipmentPage';
+import MorePage from './src/Pages/MorePage';
+import FuelCardsPage from './src/Pages/FuelCardsPage';
+import WorkDaysPage from './src/Pages/WorkDaysPage';
+import FailuresPage from './src/Pages/FailuresPage';
+import SettlementsPage from './src/Pages/SettlementsPage';
 import HelpPage from './src/Pages/HelpPage';
 import EntryFormModal from './src/Pages/EntryFormModal';
 import { styles } from './src/styles';
@@ -22,12 +27,11 @@ export default function App() {
   const [session, setSession] = useState(null);
   const [sessionReady, setSessionReady] = useState(false);
   const [activePage, setActivePage] = useState('home');
-  const [events, setEvents] = useState([]);
-  const [trips, setTrips] = useState([]);
-  const [vehicles, setVehicles] = useState([]);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [events, setEvents] = useState(initialEvents);
+  const [trips, setTrips] = useState(initialTrips);
+  const [vehicles, setVehicles] = useState(initialVehicles);
   const [tripFilter, setTripFilter] = useState('Wszystkie');
-  const [vehicleFilter, setVehicleFilter] = useState('Wszystkie');
-  const [vehicleQuery, setVehicleQuery] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [formType, setFormType] = useState(null);
@@ -44,11 +48,11 @@ export default function App() {
     ]);
     const errors = [];
     if (results[0].status === 'fulfilled') setEvents((results[0].value || []).map(normalizeEvent));
-    else { setEvents([]); errors.push(results[0].reason.message); }
+    else errors.push(results[0].reason.message);
     if (results[1].status === 'fulfilled') setTrips((results[1].value || []).map(normalizeTrip));
-    else { setTrips([]); errors.push(results[1].reason.message); }
+    else errors.push(results[1].reason.message);
     if (results[2].status === 'fulfilled') setVehicles((results[2].value || []).map(normalizeVehicle));
-    else { setVehicles([]); errors.push(results[2].reason.message); }
+    else errors.push(results[2].reason.message);
     setDataError(errors.length ? `Nie udało się pobrać części danych: ${errors[0]}` : '');
     setSession({ token, user: profile.user, unit, roles: unit.roles || [] });
   }
@@ -83,8 +87,9 @@ export default function App() {
 
   async function logout() {
     await SecureStore.deleteItemAsync(TOKEN_KEY);
-    setSession(null); setEvents([]); setTrips([]); setVehicles([]); setPassword(''); setLoginError('');
-    setActivePage('home');
+    setSession(null); setEvents(initialEvents); setTrips(initialTrips); setVehicles(initialVehicles);
+    setPassword(''); setLoginError(''); setDataError('');
+    setActivePage('home'); setDrawerOpen(false);
   }
 
   const hasRole = (allowed) => session?.roles.some((role) => allowed.includes(role));
@@ -106,28 +111,115 @@ export default function App() {
     setFormType(null); setActivePage('trips');
   }
 
+  function navigate(page) {
+    setActivePage(page);
+    setDrawerOpen(false);
+  }
+
+  function soon() {
+    Alert.alert('W przygotowaniu', 'Ta funkcja nie jest jeszcze podłączona do backendu.');
+  }
+
   function renderPage() {
+    const onMenu = () => setDrawerOpen(true);
     switch (activePage) {
-      case 'events': return <EventsPage events={events} onAddEvent={hasRole(EVENT_ROLES) ? () => setFormType('event') : null} />;
-      case 'trips': return <TripsPage trips={trips} filter={tripFilter} setFilter={setTripFilter} canView={hasRole(TRIP_ROLES)} onAddTrip={hasRole(TRIP_ROLES) ? () => setFormType('trip') : null} />;
-      case 'vehicles': return <VehiclesPage vehicles={vehicles} query={vehicleQuery} setQuery={setVehicleQuery} filter={vehicleFilter} setFilter={setVehicleFilter} />;
-      case 'help': return <HelpPage />;
-      default: return <DashboardPage events={events} trips={trips} vehicles={vehicles} onAddTrip={hasRole(TRIP_ROLES) ? () => setFormType('trip') : null} onShowEvents={() => setActivePage('events')} onShowTrips={() => setActivePage('trips')} />;
+      case 'events':
+        return <EventsPage events={events} onMenu={onMenu} onAddEvent={hasRole(EVENT_ROLES) ? () => setFormType('event') : null} />;
+      case 'trips':
+        return (
+          <TripsPage
+            trips={trips}
+            filter={tripFilter}
+            setFilter={setTripFilter}
+            onMenu={onMenu}
+            canView={hasRole(TRIP_ROLES)}
+            onAddTrip={hasRole(TRIP_ROLES) ? () => setFormType('trip') : null}
+          />
+        );
+      case 'equipment':
+        return <EquipmentPage vehicles={vehicles} onMenu={onMenu} />;
+      case 'more':
+        return <MorePage onMenu={onMenu} onNavigate={navigate} />;
+      case 'fuel':
+        return <FuelCardsPage onMenu={onMenu} onAdd={soon} />;
+      case 'workdays':
+        return <WorkDaysPage onMenu={onMenu} onAdd={soon} />;
+      case 'failures':
+        return <FailuresPage onMenu={onMenu} onAdd={soon} />;
+      case 'settlements':
+        return <SettlementsPage onMenu={onMenu} onAdd={soon} />;
+      case 'help':
+        return <HelpPage onMenu={onMenu} onLogout={logout} />;
+      default:
+        return (
+          <DashboardPage
+            events={events}
+            trips={trips}
+            vehicles={vehicles}
+            unitName={session?.unit?.unitName}
+            userName={session?.user?.fullName}
+            onMenu={onMenu}
+            onAddTrip={hasRole(TRIP_ROLES) ? () => setFormType('trip') : null}
+            onShowEvents={() => navigate('events')}
+            onShowTrips={() => navigate('trips')}
+            onNotice={() => Alert.alert('Powiadomienia', 'Nie masz nowych powiadomień.')}
+          />
+        );
     }
   }
 
-  if (!sessionReady) return <SafeAreaView style={[styles.safeArea, { justifyContent: 'center', alignItems: 'center' }]}><ActivityIndicator color={COLORS.ORANGE} /><Text style={{ marginTop: 12 }}>Łączenie z kontem…</Text></SafeAreaView>;
+  if (!sessionReady) {
+    return (
+      <SafeAreaView style={[styles.safeArea, { justifyContent: 'center', alignItems: 'center' }]}>
+        <ActivityIndicator color={COLORS.RED} />
+        <Text style={{ marginTop: 12, color: COLORS.MUTED }}>Łączenie z kontem…</Text>
+      </SafeAreaView>
+    );
+  }
 
-  return <SafeAreaView style={styles.safeArea}>
-    <StatusBar barStyle="dark-content" backgroundColor={COLORS.BG} />
-    {session ? <>
-      <AppHeader active={activePage} userName={session.user.fullName} unitName={session.unit.unitName} onLogout={logout} onNotice={() => Alert.alert('Powiadomienia', 'Nie masz nowych powiadomień.')} />
-      <ScrollView style={styles.mainScroll} contentContainerStyle={styles.screenContent} keyboardShouldPersistTaps="handled">
-        {dataError ? <Text style={{ color: '#9a5a00', marginBottom: 12 }}>{dataError}</Text> : null}
-        {renderPage()}
-      </ScrollView>
-      <BottomTabs active={activePage} onChange={setActivePage} />
-      {formType && <EntryFormModal type={formType} onClose={() => setFormType(null)} onSubmit={formType === 'trip' ? addTrip : addEvent} />}
-    </> : <LoginPage email={email} setEmail={setEmail} password={password} setPassword={setPassword} onLogin={login} isSubmitting={busy} error={loginError} onForgotPassword={() => Alert.alert('Reset hasła', 'Skontaktuj się z administratorem swojej jednostki.')} />}
-  </SafeAreaView>;
+  return (
+    <SafeAreaView style={styles.safeArea}>
+      <StatusBar barStyle="dark-content" backgroundColor={COLORS.BG} />
+      {session ? (
+        <>
+          <ScrollView
+            key={activePage}
+            style={styles.mainScroll}
+            contentContainerStyle={styles.screen}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+          >
+            {dataError ? <Text style={{ color: '#9a5a00', marginBottom: 12, fontSize: 12 }}>{dataError}</Text> : null}
+            {renderPage()}
+          </ScrollView>
+          <Drawer
+            visible={drawerOpen}
+            active={activePage}
+            onClose={() => setDrawerOpen(false)}
+            onSelect={navigate}
+            unitName={session.unit?.unitName}
+            userName={session.user?.fullName}
+          />
+          {formType ? (
+            <EntryFormModal
+              type={formType}
+              onClose={() => setFormType(null)}
+              onSubmit={formType === 'trip' ? addTrip : addEvent}
+            />
+          ) : null}
+        </>
+      ) : (
+        <LoginPage
+          email={email}
+          setEmail={setEmail}
+          password={password}
+          setPassword={setPassword}
+          onLogin={login}
+          isSubmitting={busy}
+          error={loginError}
+          onForgotPassword={() => Alert.alert('Reset hasła', 'Skontaktuj się z administratorem swojej jednostki.')}
+        />
+      )}
+    </SafeAreaView>
+  );
 }

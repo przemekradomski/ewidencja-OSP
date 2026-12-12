@@ -1,23 +1,53 @@
 import { Pressable, Text, View } from 'react-native';
 import { TripCard } from '../Components/Cards';
-import { PrimaryButton } from '../Components/Controls';
+import { Filters, PrimaryButton, ScreenHeader, SectionTitle, Summary } from '../Components/Controls';
+import Icon from '../Components/Icon';
+import { COLORS } from '../constants';
 import { styles } from '../styles';
 
-const filters = ['Wszystkie', 'Pożary', 'Zakończone'];
+const FILTERS = ['Wszystkie', 'Zakończone'];
 
-export default function TripsPage({ trips, filter, setFilter, onAddTrip, canView = true }) {
-  if (!canView) return <Text style={styles.emptyText}>Twoja rola nie ma dostępu do ewidencji wyjazdów.</Text>;
-  const filtered = filter === 'Wszystkie' ? trips : filter === 'Zakończone' ? trips.filter((trip) => trip.completed) : trips.filter((trip) => trip.kind === 'fire');
+export default function TripsPage({ trips, filter, setFilter, onAddTrip, canView = true, onMenu }) {
+  const header = <ScreenHeader eyebrow="EWIDENCJA OPERACYJNA" title="Wyjazdy alarmowe" onMenu={onMenu} />;
+
+  if (!canView) {
+    return <>
+      {header}
+      <Text style={styles.emptyText}>Twoja rola nie ma dostępu do ewidencji wyjazdów.</Text>
+    </>;
+  }
+
+  const fires = trips.filter((trip) => trip.kind === 'fire').length;
+  const falseAlarms = trips.filter((trip) => trip.kind === 'falseAlarm').length;
+  const others = trips.length - fires - falseAlarms;
+  const visible = filter === 'Zakończone' ? trips.filter((trip) => trip.completed) : trips;
+
   return <>
-    <View style={styles.statsTiles}>
-      <View style={styles.summaryTile}><Text style={styles.summaryNumber}>{trips.length}</Text><Text style={styles.summaryLabel}>Wszystkie</Text></View>
-      <View style={styles.summaryTile}><Text style={[styles.summaryNumber, { color: '#c93235' }]}>{trips.filter((trip) => trip.kind === 'fire').length}</Text><Text style={styles.summaryLabel}>Pożary</Text></View>
-      <View style={styles.summaryTile}><Text style={styles.summaryNumber}>{trips.filter((trip) => trip.kind === 'medical').length}</Text><Text style={styles.summaryLabel}>MZ</Text></View>
-      <View style={styles.summaryTile}><Text style={styles.summaryNumber}>{trips.filter((trip) => trip.kind === 'falseAlarm').length}</Text><Text style={styles.summaryLabel}>AF</Text></View>
-    </View>
+    {header}
+
+    <Summary items={[
+      { value: trips.length, label: 'Wszystkie' },
+      { value: fires, label: 'Pożary' },
+      { value: others, label: 'MZ' },
+      { value: falseAlarms, label: 'AF' },
+    ]} />
+
     {onAddTrip ? <PrimaryButton title="Dodaj wyjazd" onPress={onAddTrip} /> : null}
-    <View style={styles.filtersRow}>{filters.map((item) => <Pressable key={item} onPress={() => setFilter(item)} style={[styles.filterChip, filter === item && styles.filterChipActive]}><Text style={[styles.filterText, filter === item && styles.filterTextActive]}>{item}</Text></Pressable>)}</View>
-    <Text style={styles.listHint}>Ostatnie wpisy · {filtered.length} z {trips.length}</Text>
-    {filtered.map((trip) => <TripCard key={trip.id} item={trip} />)}
+
+    <View style={[styles.filterRow, { alignItems: 'center' }]}>
+      <Pressable style={styles.chip} accessibilityRole="button" accessibilityLabel="Rok 2026">
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <Text style={styles.chipText}>2026</Text>
+          <Icon name="chevron-down" size={14} color={COLORS.MUTED} />
+        </View>
+      </Pressable>
+      <Filters options={FILTERS} value={filter} onChange={setFilter} />
+    </View>
+
+    <SectionTitle title="Ostatnie wyjazdy" />
+    <Text style={[styles.listHint, { marginBottom: 10 }]}>Ostatnie wpisy · {visible.length} z {trips.length}</Text>
+
+    {visible.map((trip) => <TripCard key={trip.id} item={trip} />)}
+    {visible.length === 0 ? <Text style={styles.emptyText}>Brak wyjazdów w tym zakresie.</Text> : null}
   </>;
 }

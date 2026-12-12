@@ -40,5 +40,7 @@ async fn migrate(db:&PgPool)->Result<(), sqlx::Error>{
             sqlx::raw_sql(include_str!("../../src/main/resources/db/migration/V2__admin_and_birth_date.sql")).execute(db).await?;
         }
     }
+    
+    sqlx::raw_sql(include_str!("../../src/main/resources/db/migration/V3__roles_and_permissions.sql")).execute(db).await?;
     Ok(())
 }

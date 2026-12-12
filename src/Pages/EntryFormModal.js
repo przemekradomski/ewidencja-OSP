@@ -31,7 +31,8 @@ export default function EntryFormModal({ type, onClose, onSubmit }) {
   }
 
   return <View style={styles.modalScrim}><View style={styles.formCard}>
-    <View style={styles.formHeader}><Text style={styles.formTitle}>{isTrip ? 'Dodaj wyjazd alarmowy' : 'Dodaj wydarzenie'}</Text><Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Zamknij formularz" style={styles.formClose}><Icon name="close" size={19} color="#7d8795" /></Pressable></View>
+    <View style={styles.sheetHandle} />
+    <View style={styles.formHeader}><Text style={styles.formTitle}>{isTrip ? 'Dodaj wyjazd alarmowy' : 'Dodaj wydarzenie'}</Text><Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="Zamknij formularz" style={styles.formClose}><Icon name="close" size={21} color="#6c7889" /></Pressable></View>
     {isTrip ? <><Field label="Rodzaj zdarzenia" value={title} onChangeText={setTitle} placeholder="np. Pożar mieszkania" /><Field label="Pojazd" value={vehicle} onChangeText={setVehicle} placeholder="np. GBA-Rt" /><Field label="Liczba osób w załodze" value={crew} onChangeText={setCrew} placeholder="np. 6" keyboardType="numeric" /><PrimaryButton title="Zapisz wyjazd" onPress={submit} /></> : <><Field label="Nazwa wydarzenia" value={title} onChangeText={setTitle} placeholder="np. Ćwiczenia PPOŻ" /><Field label="Miejsce" value={place} onChangeText={setPlace} placeholder="np. Remiza OSP Wołomin" /><Field label="Data i godzina (RRRR-MM-DD GG:MM)" value={startsAt} onChangeText={setStartsAt} placeholder="2026-12-10 18:00" /><PrimaryButton title="Zapisz wydarzenie" onPress={submit} /></>}
   </View></View>;
 }
