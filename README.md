@@ -22,3 +22,8 @@ Jeśli zmienisz adres API, zrestartuj Expo. W telefonie i komputerze musi dział
 - `src/styles.js` - style React Native.
 
 Token logowania jest przechowywany w bezpiecznym schowku urządzenia. Aplikacja pobiera profil, wydarzenia, wyjazdy i pojazdy z REST API; formularze zapisują nowe wydarzenia i wyjazdy w backendzie.
+
+# uruchominie serwera
+```bash
+docker compose up --build --force-recreate api
+```
