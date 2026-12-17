@@ -1,3 +1,15 @@
+use chrono::{
+    DateTime,
+    NaiveDate,
+    Utc
+};
+use serde::{
+    Deserialize,
+    Serialize
+};
+use sqlx::FromRow;
+use uuid::Uuid;
+
 #[derive(Deserialize)]
 #[serde(rename_all="camelCase")]
 pub(crate) struct Bootstrap {
@@ -63,6 +75,37 @@ pub(crate) struct TripInput {
     pub(crate) name:String,
     pub(crate) town:String
 }
+
+#[derive(Deserialize)]
+#[serde(rename_all="camelCase")]
+pub(crate) struct FuelCardInput {
+    pub(crate) vehicle_name:String,
+    pub(crate) card_number:String,
+    pub(crate) monthly_limit_liters:Option<f64>,
+    pub(crate) used_liters:Option<f64>,
+    pub(crate) month_label:String,
+    pub(crate) status:Option<String>
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all="camelCase")]
+pub(crate) struct WorkDayInput {
+    pub(crate) title:String,
+    pub(crate) work_date:NaiveDate,
+    pub(crate) hours:f64,
+    pub(crate) people_count:i32,
+    pub(crate) status:Option<String>
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all="camelCase")]
+pub(crate) struct SettlementInput {
+    pub(crate) title:String,
+    pub(crate) details:Option<String>,
+    pub(crate) amount_pln:Option<f64>,
+    pub(crate) status:Option<String>
+}
+
 #[derive(FromRow)] pub(crate) struct User {
     pub(crate) id:Uuid,
     pub(crate) email:String,
@@ -110,14 +153,30 @@ pub(crate) struct TripInput {
     pub(crate) details:Option<String>,
     pub(crate) status:String
 }
-use chrono::{
-    DateTime,
-    NaiveDate,
-    Utc
-};
-use serde::{
-    Deserialize,
-    Serialize
-};
-use sqlx::FromRow;
-use uuid::Uuid;
+
+#[derive(FromRow, Serialize)] #[serde(rename_all="camelCase")] pub(crate) struct FuelCard {
+    pub(crate) id:Uuid,
+    #[sqlx(rename="vehicle_name")] pub(crate) vehicle_name:String,
+    #[sqlx(rename="card_number")] pub(crate) card_number:String,
+    #[sqlx(rename="monthly_limit_liters")] pub(crate) monthly_limit_liters:Option<f64>,
+    #[sqlx(rename="used_liters")] pub(crate) used_liters:f64,
+    #[sqlx(rename="month_label")] pub(crate) month_label:String,
+    pub(crate) status:String
+}
+
+#[derive(FromRow, Serialize)] #[serde(rename_all="camelCase")] pub(crate) struct WorkDay {
+    pub(crate) id:Uuid,
+    pub(crate) title:String,
+    #[sqlx(rename="work_date")] pub(crate) work_date:NaiveDate,
+    pub(crate) hours:f64,
+    #[sqlx(rename="people_count")] pub(crate) people_count:i32,
+    pub(crate) status:String
+}
+
+#[derive(FromRow, Serialize)] #[serde(rename_all="camelCase")] pub(crate) struct Settlement {
+    pub(crate) id:Uuid,
+    pub(crate) title:String,
+    pub(crate) details:Option<String>,
+    #[sqlx(rename="amount_pln")] pub(crate) amount_pln:f64,
+    pub(crate) status:String
+}

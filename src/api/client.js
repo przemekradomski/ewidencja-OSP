@@ -52,6 +52,18 @@ export const api = {
   createTrip: (token, unitId, trip) => request(`/units/${unitId}/trips`, {
     method: 'POST', token, body: trip,
   }),
+  fuelCards: (token, unitId) => request(`/units/${unitId}/fuel-cards`, { token }),
+  createFuelCard: (token, unitId, card) => request(`/units/${unitId}/fuel-cards`, {
+    method: 'POST', token, body: card,
+  }),
+  workDays: (token, unitId) => request(`/units/${unitId}/work-days`, { token }),
+  createWorkDay: (token, unitId, day) => request(`/units/${unitId}/work-days`, {
+    method: 'POST', token, body: day,
+  }),
+  settlements: (token, unitId) => request(`/units/${unitId}/settlements`, { token }),
+  createSettlement: (token, unitId, item) => request(`/units/${unitId}/settlements`, {
+    method: 'POST', token, body: item,
+  }),
 };
 
 export { API_BASE_URL };

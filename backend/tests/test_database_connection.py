@@ -24,7 +24,8 @@ def load_env(path):
 
 
 def main():
-    env = load_env(Path(__file__).with_name(".env"))
+    backend_env = Path(__file__).resolve().parents[1] / ".env"
+    env = load_env(backend_env)
     database_url = env.get("DB_URL", "")
     database_username = env.get("DB_USERNAME", "")
     if not database_url or not database_username:

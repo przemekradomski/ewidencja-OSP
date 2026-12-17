@@ -3,7 +3,7 @@ import { ActivityIndicator, Alert, SafeAreaView, ScrollView, StatusBar, Text } f
 import * as SecureStore from 'expo-secure-store';
 import { COLORS, initialEvents, initialTrips, initialVehicles } from './src/constants';
 import { api } from './src/api/client';
-import { normalizeEvent, normalizeTrip, normalizeVehicle } from './src/api/normalizers';
+import { normalizeEvent, normalizeFuelCard, normalizeSettlement, normalizeTrip, normalizeVehicle, normalizeWorkDay } from './src/api/normalizers';
 import Drawer from './src/Components/Drawer';
 import LoginPage from './src/Pages/LoginPage';
 import DashboardPage from './src/Pages/DashboardPage';
@@ -22,6 +22,9 @@ import { styles } from './src/styles';
 const TOKEN_KEY = 'osp.accessToken';
 const EVENT_ROLES = ['ADMIN', 'PREZES', 'NACZELNIK', 'OPIEKUN_MDP'];
 const TRIP_ROLES = ['ADMIN', 'PREZES', 'NACZELNIK', 'CZLONEK_OSP'];
+const FUEL_ROLES = ['ADMIN', 'PREZES', 'NACZELNIK', 'GMINA', 'GOSPODARZ'];
+const WORKDAY_ROLES = ['ADMIN', 'PREZES', 'NACZELNIK', 'GOSPODARZ']; // gospodarz dodaje
+const SETTLEMENT_ROLES = ['ADMIN', 'PREZES', 'NACZELNIK', 'GMINA', 'CZLONEK_OSP'];
 
 export default function App() {
   const [session, setSession] = useState(null);
@@ -31,6 +34,9 @@ export default function App() {
   const [events, setEvents] = useState(initialEvents);
   const [trips, setTrips] = useState(initialTrips);
   const [vehicles, setVehicles] = useState(initialVehicles);
+  const [fuelCards, setFuelCards] = useState([]);
+  const [workDays, setWorkDays] = useState([]);
+  const [settlements, setSettlements] = useState([]);
   const [tripFilter, setTripFilter] = useState('Wszystkie');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -44,7 +50,12 @@ export default function App() {
     const unit = profile.memberships?.[0];
     if (!unit) throw new Error('To konto nie jest przypisane do żadnej jednostki OSP.');
     const results = await Promise.allSettled([
-      api.events(token, unit.unitId), api.trips(token, unit.unitId), api.vehicles(token, unit.unitId),
+      api.events(token, unit.unitId),
+      api.trips(token, unit.unitId),
+      api.vehicles(token, unit.unitId),
+      api.fuelCards(token, unit.unitId),
+      api.workDays(token, unit.unitId),
+      api.settlements(token, unit.unitId),
     ]);
     const errors = [];
     if (results[0].status === 'fulfilled') setEvents((results[0].value || []).map(normalizeEvent));
@@ -53,6 +64,12 @@ export default function App() {
     else errors.push(results[1].reason.message);
     if (results[2].status === 'fulfilled') setVehicles((results[2].value || []).map(normalizeVehicle));
     else errors.push(results[2].reason.message);
+    if (results[3].status === 'fulfilled') setFuelCards((results[3].value || []).map(normalizeFuelCard));
+    else errors.push(results[3].reason.message);
+    if (results[4].status === 'fulfilled') setWorkDays((results[4].value || []).map(normalizeWorkDay));
+    else errors.push(results[4].reason.message);
+    if (results[5].status === 'fulfilled') setSettlements((results[5].value || []).map(normalizeSettlement));
+    else errors.push(results[5].reason.message);
     setDataError(errors.length ? `Nie udało się pobrać części danych: ${errors[0]}` : '');
     setSession({ token, user: profile.user, unit, roles: unit.roles || [] });
   }
@@ -88,6 +105,7 @@ export default function App() {
   async function logout() {
     await SecureStore.deleteItemAsync(TOKEN_KEY);
     setSession(null); setEvents(initialEvents); setTrips(initialTrips); setVehicles(initialVehicles);
+    setFuelCards([]); setWorkDays([]); setSettlements([]);
     setPassword(''); setLoginError(''); setDataError('');
     setActivePage('home'); setDrawerOpen(false);
   }
@@ -109,6 +127,24 @@ export default function App() {
     });
     setTrips((current) => [normalizeTrip(saved), ...current]);
     setFormType(null); setActivePage('trips');
+  }
+
+  async function addFuelCard(payload) {
+    const saved = await api.createFuelCard(session.token, session.unit.unitId, payload);
+    setFuelCards((current) => [normalizeFuelCard(saved), ...current]);
+    setFormType(null); setActivePage('fuel');
+  }
+
+  async function addWorkDay(payload) {
+    const saved = await api.createWorkDay(session.token, session.unit.unitId, payload);
+    setWorkDays((current) => [normalizeWorkDay(saved), ...current]);
+    setFormType(null); setActivePage('workdays');
+  }
+
+  async function addSettlement(payload) {
+    const saved = await api.createSettlement(session.token, session.unit.unitId, payload);
+    setSettlements((current) => [normalizeSettlement(saved), ...current]);
+    setFormType(null); setActivePage('settlements');
   }
 
   function navigate(page) {
@@ -141,13 +177,13 @@ export default function App() {
       case 'more':
         return <MorePage onMenu={onMenu} onNavigate={navigate} />;
       case 'fuel':
-        return <FuelCardsPage onMenu={onMenu} onAdd={soon} />;
+        return <FuelCardsPage fuelCards={fuelCards} onMenu={onMenu} onAdd={hasRole(FUEL_ROLES) ? () => setFormType('fuel') : null} />;
       case 'workdays':
-        return <WorkDaysPage onMenu={onMenu} onAdd={soon} />;
+        return <WorkDaysPage workDays={workDays} onMenu={onMenu} onAdd={hasRole(WORKDAY_ROLES) ? () => setFormType('workday') : null} />;
       case 'failures':
         return <FailuresPage onMenu={onMenu} onAdd={soon} />;
       case 'settlements':
-        return <SettlementsPage onMenu={onMenu} onAdd={soon} />;
+        return <SettlementsPage settlements={settlements} onMenu={onMenu} onAdd={hasRole(SETTLEMENT_ROLES) ? () => setFormType('settlement') : null} />;
       case 'help':
         return <HelpPage onMenu={onMenu} onLogout={logout} />;
       default:
@@ -177,6 +213,8 @@ export default function App() {
     );
   }
 
+  const submitByType = { trip: addTrip, event: addEvent, fuel: addFuelCard, workday: addWorkDay, settlement: addSettlement };
+
   return (
     <SafeAreaView style={styles.safeArea}>
       <StatusBar barStyle="dark-content" backgroundColor={COLORS.BG} />
@@ -204,7 +242,7 @@ export default function App() {
             <EntryFormModal
               type={formType}
               onClose={() => setFormType(null)}
-              onSubmit={formType === 'trip' ? addTrip : addEvent}
+              onSubmit={submitByType[formType]}
             />
           ) : null}
         </>

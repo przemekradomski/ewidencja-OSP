@@ -67,6 +67,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     .route("/api/v1/units/{unit_id}/events", get(events).post(create_event))
     .route("/api/v1/units/{unit_id}/vehicles", get(vehicles).post(create_vehicle))
     .route("/api/v1/units/{unit_id}/trips", get(trips).post(create_trip))
+    .route("/api/v1/units/{unit_id}/fuel-cards", get(fuel_cards).post(create_fuel_card))
+    .route("/api/v1/units/{unit_id}/work-days", get(work_days).post(create_work_day))
+    .route("/api/v1/units/{unit_id}/settlements", get(settlements).post(create_settlement))
     .with_state(state)
     .layer(cors)
     .layer(TraceLayer::new_for_http());

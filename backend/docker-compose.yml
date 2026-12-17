@@ -3,7 +3,7 @@ services:
     image: postgres:17-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_DB: ${DB_NAME:-osp}
+      POSTGRES_DB: ${DB_NAME:-ewidencja_osp}
       POSTGRES_USER: ${DB_USERNAME:?Set DB_USERNAME in backend/.env}
       POSTGRES_PASSWORD: ${DB_PASSWORD:-osp_dev_only}
     ports:
@@ -11,7 +11,7 @@ services:
     volumes:
       - osp_postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:?Set DB_USERNAME in backend/.env} -d ${DB_NAME:-osp}"]
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:?Set DB_USERNAME in backend/.env} -d ${DB_NAME:-ewidencja_osp}"]
       interval: 5s
       timeout: 5s
       retries: 10
