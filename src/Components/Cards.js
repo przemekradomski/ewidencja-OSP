@@ -98,25 +98,6 @@ export function EquipmentCard({ item }) {
   );
 }
 
-export function FuelCard({ item }) {
-  return (
-    <View style={styles.card}>
-      <View style={styles.tripHead}>
-        <Text style={[styles.cardTitle, { flex: 1 }]}>{item.vehicle}</Text>
-        <Pill label={item.status} tone={item.tone} />
-      </View>
-      <View style={styles.metaRow}>
-        <Icon name="card-outline" size={14} color={COLORS.MUTED} />
-        <Text style={styles.metaText}>Karta {item.card} · limit {item.limit}</Text>
-      </View>
-      <View style={styles.cardFooter}>
-        <Text style={styles.cardMeta}>{item.month}</Text>
-        <Text style={styles.fuelValue}>Wykorzystano {item.used}</Text>
-      </View>
-    </View>
-  );
-}
-
 export function WorkDayCard({ item }) {
   return (
     <View style={styles.card}>
@@ -147,34 +128,5 @@ export function FailureCard({ item }) {
         <Text style={styles.metaText}>{item.details}</Text>
       </View>
     </View>
-  );
-}
-
-export function SettlementCard({ item }) {
-  return (
-    <View style={styles.card}>
-      <View style={styles.tripHead}>
-        <Text style={[styles.cardTitle, { flex: 1 }]}>{item.title}</Text>
-        <Text style={styles.summaryValue}>{item.amount}</Text>
-      </View>
-      <Text style={styles.cardMeta}>{item.details}</Text>
-      <View style={styles.cardFooter}>
-        <View />
-        <Pill label={item.status} tone={item.tone} />
-      </View>
-    </View>
-  );
-}
-
-export function MenuCard({ item, onPress }) {
-  return (
-    <Pressable onPress={onPress} accessibilityRole="button" style={[styles.card, { flexDirection: 'row', alignItems: 'center', gap: 12 }]}>
-      <View style={styles.menuIcon}><Icon name={item.icon} size={20} color={COLORS.RED} /></View>
-      <View style={{ flex: 1 }}>
-        <Text style={styles.menuTitle}>{item.label}</Text>
-        <Text style={styles.menuDesc}>{item.description}</Text>
-      </View>
-      <Icon name="chevron-forward" size={18} color={COLORS.MUTED_LIGHT} />
-    </Pressable>
   );
 }

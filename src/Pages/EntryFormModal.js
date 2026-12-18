@@ -7,9 +7,7 @@ import { styles } from '../styles';
 export default function EntryFormModal({ type, onClose, onSubmit }) {
   const isTrip = type === 'trip';
   const isEvent = type === 'event';
-  const isFuel = type === 'fuel';
   const isWorkDay = type === 'workday';
-  const isSettlement = type === 'settlement';
 
   const [title, setTitle] = useState('');
   const [place, setPlace] = useState('');
@@ -22,12 +20,6 @@ export default function EntryFormModal({ type, onClose, onSubmit }) {
   const [vehicle, setVehicle] = useState('');
   const [crew, setCrew] = useState('');
 
-  // fuel
-  const [cardNumber, setCardNumber] = useState('');
-  const [monthLabel, setMonthLabel] = useState('');
-  const [limitLiters, setLimitLiters] = useState('');
-  const [usedLiters, setUsedLiters] = useState('');
-
   // work day
   const [workDate, setWorkDate] = useState(() => {
     const d = new Date();
@@ -36,10 +28,6 @@ export default function EntryFormModal({ type, onClose, onSubmit }) {
   });
   const [hours, setHours] = useState('');
   const [peopleCount, setPeopleCount] = useState('');
-
-  // settlement
-  const [details, setDetails] = useState('');
-  const [amount, setAmount] = useState('');
 
   function parseDateTime(value) {
     const match = value.match(/^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2})$/);
@@ -68,23 +56,6 @@ export default function EntryFormModal({ type, onClose, onSubmit }) {
         const date = parseDateTime(startsAt);
         if (!date) return Alert.alert('Nieprawidłowa data', 'Wpisz datę i godzinę w formacie RRRR-MM-DD GG:MM.');
         payload = { title, place, startsAt: date.toISOString() };
-      } else if (isFuel) {
-        if (!title.trim() || !cardNumber.trim() || !monthLabel.trim()) {
-          return Alert.alert('Uzupełnij kartę paliwową', 'Podaj pojazd, numer karty i miesiąc.');
-        }
-        const limit = limitLiters.trim() ? toNumber(limitLiters) : null;
-        const used = usedLiters.trim() ? toNumber(usedLiters) : 0;
-        if ((limitLiters.trim() && limit === null) || used === null || (limit !== null && limit < 0) || used < 0) {
-          return Alert.alert('Nieprawidłowe wartości', 'Limity i zużycie muszą być liczbami nieujemnymi.');
-        }
-        payload = {
-          vehicleName: title.trim(),
-          cardNumber: cardNumber.trim(),
-          monthlyLimitLiters: limit,
-          usedLiters: used,
-          monthLabel: monthLabel.trim(),
-          status: 'DO_ROZLICZENIA',
-        };
       } else if (isWorkDay) {
         if (!title.trim()) return Alert.alert('Uzupełnij dzień gospodarczy', 'Wpisz nazwę prac.');
         const wd = parseDateOnly(workDate);
@@ -95,11 +66,6 @@ export default function EntryFormModal({ type, onClose, onSubmit }) {
           return Alert.alert('Nieprawidłowe wartości', 'Podaj dodatnią liczbę godzin i liczbę osób.');
         }
         payload = { title: title.trim(), workDate: wd, hours: h, peopleCount: p, status: 'DO_ZATWIERDZENIA' };
-      } else if (isSettlement) {
-        if (!title.trim()) return Alert.alert('Uzupełnij meldunek', 'Wpisz tytuł meldunku/rozliczenia.');
-        const a = amount.trim() ? toNumber(amount) : 0;
-        if (a === null || a < 0) return Alert.alert('Nieprawidłowa kwota', 'Kwota musi być liczbą nieujemną.');
-        payload = { title: title.trim(), details: details.trim() || null, amountPln: a, status: 'DO_ROZLICZENIA' };
       } else {
         return;
       }
@@ -111,9 +77,7 @@ export default function EntryFormModal({ type, onClose, onSubmit }) {
 
   const heading = isTrip ? 'Dodaj wyjazd alarmowy'
     : isEvent ? 'Dodaj wydarzenie'
-      : isFuel ? 'Dodaj kartę paliwową'
-        : isWorkDay ? 'Dodaj dzień gospodarczy'
-          : 'Utwórz meldunek rozliczeniowy';
+      : 'Dodaj dzień gospodarczy';
 
   return <View style={styles.modalScrim}><View style={styles.formCard}>
     <View style={styles.sheetHandle} />
@@ -138,28 +102,12 @@ export default function EntryFormModal({ type, onClose, onSubmit }) {
       <PrimaryButton title="Zapisz wydarzenie" onPress={submit} />
     </> : null}
 
-    {isFuel ? <>
-      <Field label="Pojazd / nazwa" value={title} onChangeText={setTitle} placeholder="np. MAN TGM 13.290" />
-      <Field label="Numer karty" value={cardNumber} onChangeText={setCardNumber} placeholder="np. **** 4471" />
-      <Field label="Miesiąc rozliczenia" value={monthLabel} onChangeText={setMonthLabel} placeholder="np. Maj 2026" />
-      <Field label="Limit miesięczny (l)" value={limitLiters} onChangeText={setLimitLiters} placeholder="np. 420" keyboardType="numeric" />
-      <Field label="Zużycie (l)" value={usedLiters} onChangeText={setUsedLiters} placeholder="np. 186" keyboardType="numeric" />
-      <PrimaryButton title="Zapisz kartę paliwową" onPress={submit} />
-    </> : null}
-
     {isWorkDay ? <>
       <Field label="Nazwa prac" value={title} onChangeText={setTitle} placeholder="np. Porządkowanie remizy" />
       <Field label="Data (RRRR-MM-DD)" value={workDate} onChangeText={setWorkDate} placeholder="2026-05-12" />
       <Field label="Liczba godzin" value={hours} onChangeText={setHours} placeholder="np. 6" keyboardType="numeric" />
       <Field label="Liczba osób" value={peopleCount} onChangeText={setPeopleCount} placeholder="np. 9" keyboardType="numeric" />
       <PrimaryButton title="Zapisz dzień gospodarczy" onPress={submit} />
-    </> : null}
-
-    {isSettlement ? <>
-      <Field label="Tytuł meldunku" value={title} onChangeText={setTitle} placeholder="np. Wyjazd 024 – Pożar mieszkania" />
-      <Field label="Szczegóły" value={details} onChangeText={setDetails} placeholder="np. 02 gru 2026 · 6 godzin · 3 ratowników" />
-      <Field label="Kwota (zł)" value={amount} onChangeText={setAmount} placeholder="np. 96" keyboardType="numeric" />
-      <PrimaryButton title="Zapisz meldunek" onPress={submit} icon="document-text-outline" />
     </> : null}
   </View></View>;
 }

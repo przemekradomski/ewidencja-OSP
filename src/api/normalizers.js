@@ -62,23 +62,6 @@ export function normalizeVehicle(vehicle) {
   };
 }
 
-export function normalizeFuelCard(card) {
-  const statusLabels = { AKTYWNA: 'Aktywna', DO_ROZLICZENIA: 'Do rozliczenia', ROZLICZONA: 'Rozliczona' };
-  const tone = card.status === 'ROZLICZONA' ? 'green' : card.status === 'DO_ROZLICZENIA' ? 'amber' : 'blue';
-  const limit = card.monthlyLimitLiters != null ? `${Number(card.monthlyLimitLiters)} l` : '-';
-  const used = `${Number(card.usedLiters ?? 0)} l`;
-  return {
-    id: card.id,
-    vehicle: card.vehicleName,
-    card: card.cardNumber,
-    limit,
-    used,
-    month: card.monthLabel,
-    status: statusLabels[card.status] || card.status,
-    tone,
-  };
-}
-
 export function normalizeWorkDay(day) {
   const statusLabels = { DO_ZATWIERDZENIA: 'Do zatwierdzenia', ZATWIERDZONY: 'Zatwierdzony' };
   const tone = day.status === 'ZATWIERDZONY' ? 'green' : 'amber';
@@ -91,21 +74,6 @@ export function normalizeWorkDay(day) {
     hours: `${Number(day.hours)} h`,
     people: `${day.peopleCount} os.`,
     status: statusLabels[day.status] || day.status,
-    tone,
-  };
-}
-
-export function normalizeSettlement(item) {
-  const statusLabels = { DO_ROZLICZENIA: 'Do rozliczenia', WYSLANY: 'Wysłany', ROZLICZONY: 'Rozliczony' };
-  const tone = item.status === 'ROZLICZONY' ? 'green' : item.status === 'WYSLANY' ? 'blue' : 'amber';
-  const amount = `${Number(item.amountPln ?? 0).toFixed(2)} zł`;
-  return {
-    id: item.id,
-    title: item.title,
-    details: item.details || '',
-    amount,
-    amountValue: Number(item.amountPln ?? 0),
-    status: statusLabels[item.status] || item.status,
     tone,
   };
 }

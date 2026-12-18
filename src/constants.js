@@ -72,12 +72,6 @@ export const equipment = [
   { id: 'q4', name: 'Megafon ręczny Bosch', details: 'Megafon · 25 W', status: 'Naprawa', tone: 'blue', icon: 'volume-high-outline' },
 ];
 
-export const fuelCards = [
-  { id: 'f1', vehicle: 'MAN TGM 13.290', card: '•••• 4471', limit: '420 l', used: '186 l', month: 'Maj 2026', status: 'Rozliczona', tone: 'green' },
-  { id: 'f2', vehicle: 'RENAULT K440', card: '•••• 8120', limit: '560 l', used: '198 l', month: 'Maj 2026', status: 'Do rozliczenia', tone: 'amber' },
-  { id: 'f3', vehicle: 'ISUZU D-MAX', card: '•••• 3394', limit: '260 l', used: '44 l', month: 'Maj 2026', status: 'Rozliczona', tone: 'green' },
-];
-
 export const workDays = [
   { id: 'w1', title: 'Porządkowanie remizy', date: '12 maja 2026', hours: '6 h', people: '9 osób', status: 'Do zatwierdzenia', tone: 'amber' },
   { id: 'w2', title: 'Konserwacja sprzętu', date: '04 maja 2026', hours: '8 h', people: '12 osób', status: 'Zatwierdzony', tone: 'green' },
@@ -90,37 +84,29 @@ export const failures = [
   { id: 'a3', title: 'Pilarka STIHL MS 261', details: 'Zamknięto 19 kwietnia · wymiana łańcucha', status: 'Naprawiona', tone: 'green' },
 ];
 
-export const settlements = [
-  { id: 's1', title: 'Wyjazd 024 · Pożar mieszkania', details: '02 gru 2026 · 6 godzin · 3 ratowników', amount: '96 zł', status: 'Do rozliczenia', tone: 'amber' },
-  { id: 's2', title: 'Wyjazd 023 · Powalone drzewo', details: '03 gru 2026 · 4 godziny · 2 ratowników', amount: '64 zł', status: 'Wysłany', tone: 'blue' },
-  { id: 's3', title: 'Zabezpieczenie biegu', details: '06 grudnia 2026 · 5 godzin · 4 ratowników', amount: '160 zł', status: 'Do rozliczenia', tone: 'amber' },
-];
-
 export const menuItems = [
   { id: 'home', label: 'Pulpit', icon: 'home-outline', description: 'Gotowość i najważniejsze informacje.' },
   { id: 'events', label: 'Wydarzenia', icon: 'calendar-outline', description: 'Plan zabezpieczeń oraz szkoleń.' },
   { id: 'trips', label: 'Wyjazdy alarmowe', icon: 'flame-outline', description: 'Historia interwencji jednostki.' },
   { id: 'equipment', label: 'Sprzęt', icon: 'cube-outline', description: 'Wozy, pilarki, agregaty i motopompy.' },
-  { id: 'more', label: 'Więcej', icon: 'grid-outline', description: 'Karty paliwowe, dni gospodarcze, awarie i ekwiwalent.' },
 ];
 
-export const moreMenuItems = [
-  { id: 'fuel', label: 'Karty paliwowe', icon: 'card-outline', description: 'Limity, tankowania i rozliczenia kart.' },
+export const secondaryMenuItems = [
   { id: 'workdays', label: 'Dni gospodarcze', icon: 'hammer-outline', description: 'Prace na rzecz jednostki i ich rozliczenie.' },
   { id: 'failures', label: 'Awarie', icon: 'construct-outline', description: 'Zgłoszenia usterek i serwis sprzętu.' },
-  { id: 'settlements', label: 'Meldunki ekwiwalentu', icon: 'document-text-outline', description: 'Rozliczenia wyjazdów i wypłat.' },
-  { id: 'help', label: 'Pomoc i instrukcja', icon: 'help-circle-outline', description: 'Krótki przewodnik po aplikacji.' },
+  { id: 'help', label: 'Pomoc', icon: 'help-circle-outline', description: 'Krótki przewodnik po aplikacji.' },
 ];
 
-export const navigationItems = [...menuItems, ...moreMenuItems.filter((item) => item.id !== 'help'),
-  { id: 'help', label: 'Pomoc', icon: 'help-circle-outline', description: 'Krótki przewodnik po aplikacji.' }];
+export const navigationItems = [...menuItems, ...secondaryMenuItems];
 
 export const tabGuide = [
   { label: 'Pulpit', description: 'Gotowość i najważniejsze informacje.' },
   { label: 'Wydarzenia', description: 'Plan zabezpieczeń oraz szkoleń.' },
   { label: 'Wyjazdy', description: 'Historia interwencji jednostki.' },
   { label: 'Sprzęt', description: 'Wozy, pilarki, agregaty i motopompy.' },
-  { label: 'Więcej', description: 'Karty paliwowe, dni gospodarcze, awarie i ekwiwalent.' },
+  { label: 'Dni gospodarcze', description: 'Prace na rzecz jednostki i ich rozliczenie.' },
+  { label: 'Awarie', description: 'Zgłoszenia usterek i serwis sprzętu.' },
+  { label: 'Pomoc', description: 'Krótki przewodnik po aplikacji.' },
 ];
 
 export const buttonGuide = [
@@ -128,4 +114,3 @@ export const buttonGuide = [
   { icon: 'flame-outline', title: 'Dodaj wyjazd', description: 'Otwiera formularz zdarzenia, czasu wyjazdu, pojazdu i załogi.' },
   { icon: 'calendar-outline', title: 'Dodaj wydarzenie', description: 'Pozwala zaplanować termin, miejsce i obsadę zabezpieczenia lub szkolenia.' },
 ];
-
