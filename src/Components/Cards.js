@@ -39,9 +39,12 @@ export function EventCard({ item, onPress, showDate = true, compact = false }) {
 
 export function TripCard({ item, onPress }) {
   const icon = item.kind === 'fire' ? 'flame-outline'
-    : item.kind === 'wind' ? 'thunderstorm-outline'
-      : item.kind === 'medical' ? 'medkit-outline'
-        : item.kind === 'car' ? 'car-outline' : 'alert-circle-outline';
+    : item.kind === 'hazard' ? 'warning-outline'
+      : item.kind === 'falseAlarm' ? 'alert-circle-outline'
+        : item.kind === 'security' ? 'shield-outline'
+          : item.kind === 'wind' ? 'thunderstorm-outline'
+            : item.kind === 'medical' ? 'medkit-outline'
+              : item.kind === 'car' ? 'car-outline' : 'alert-circle-outline';
   return (
     <Pressable onPress={onPress} accessibilityRole="button" style={[styles.card, { flexDirection: 'row' }]}>
       <View style={styles.tripIcon}><Icon name={icon} size={21} color={COLORS.RED} /></View>

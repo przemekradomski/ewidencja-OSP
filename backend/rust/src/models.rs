@@ -69,7 +69,15 @@ pub(crate) struct TripInput {
     pub(crate) incident_type:String,
     pub(crate) occurred_at:DateTime<Utc>,
     pub(crate) address:Option<String>,
-    pub(crate) details:Option<String>
+    pub(crate) details:Option<String>,
+    pub(crate) location:Option<String>,
+    pub(crate) departed_at:Option<DateTime<Utc>>,
+    pub(crate) returned_at:Option<DateTime<Utc>>,
+    pub(crate) driver_name:Option<String>,
+    pub(crate) commander_name:Option<String>,
+    #[serde(default)]
+    pub(crate) rescuers:Vec<String>,
+    pub(crate) vehicle_id:Option<Uuid>,
 }
 #[derive(Deserialize)] pub(crate) struct UnitInput {
     pub(crate) name:String,
@@ -151,7 +159,18 @@ pub(crate) struct SettlementInput {
     pub(crate) occurred_at:DateTime<Utc>,
     pub(crate) address:Option<String>,
     pub(crate) details:Option<String>,
-    pub(crate) status:String
+    pub(crate) status:String,
+    pub(crate) location:Option<String>,
+    pub(crate) departed_at:Option<DateTime<Utc>>,
+    pub(crate) returned_at:Option<DateTime<Utc>>,
+    #[sqlx(rename="driver_name")]
+    pub(crate) driver_name:Option<String>,
+    #[sqlx(rename="commander_name")]
+    pub(crate) commander_name:Option<String>,
+    #[sqlx(rename="rescuers")]
+    pub(crate) rescuers:serde_json::Value,
+    #[sqlx(rename="vehicle_id")]
+    pub(crate) vehicle_id:Option<Uuid>,
 }
 
 #[derive(FromRow, Serialize)] #[serde(rename_all="camelCase")] pub(crate) struct FuelCard {

@@ -241,3 +241,15 @@ CREATE TABLE IF NOT EXISTS settlements (
 CREATE INDEX IF NOT EXISTS idx_fuel_cards_unit_created ON fuel_cards(unit_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_work_days_unit_date ON work_days(unit_id, work_date DESC);
 CREATE INDEX IF NOT EXISTS idx_settlements_unit_created ON settlements(unit_id, created_at DESC);
+
+-- V5: szczegóły wyjazdu alarmowego
+ALTER TABLE trips ADD COLUMN IF NOT EXISTS location VARCHAR(240);
+ALTER TABLE trips ADD COLUMN IF NOT EXISTS departed_at TIMESTAMPTZ;
+ALTER TABLE trips ADD COLUMN IF NOT EXISTS returned_at TIMESTAMPTZ;
+ALTER TABLE trips ADD COLUMN IF NOT EXISTS driver_name VARCHAR(160);
+ALTER TABLE trips ADD COLUMN IF NOT EXISTS commander_name VARCHAR(160);
+ALTER TABLE trips ADD COLUMN IF NOT EXISTS rescuers JSONB NOT NULL DEFAULT '[]'::jsonb;
+ALTER TABLE trips ADD COLUMN IF NOT EXISTS vehicle_id UUID REFERENCES vehicles(id);
+
+UPDATE trips SET location = address WHERE location IS NULL AND address IS NOT NULL;
+

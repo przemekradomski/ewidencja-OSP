@@ -174,7 +174,7 @@ export const styles = StyleSheet.create({
 
   /* ---------- Modal ---------- */
   modalScrim: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(16,24,38,0.5)', justifyContent: 'flex-end' },
-  formCard: { backgroundColor: BG, borderTopLeftRadius: 26, borderTopRightRadius: 26, padding: 20, paddingBottom: 30 },
+  formCard: { backgroundColor: BG, borderTopLeftRadius: 26, borderTopRightRadius: 26, padding: 20, paddingBottom: 30, maxHeight: '90%' },
   sheetHandle: { width: 42, height: 5, borderRadius: 999, backgroundColor: '#d7dde5', alignSelf: 'center', marginBottom: 16 },
   formHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 },
   formTitle: { color: INK, fontSize: 17, fontWeight: '800' },

@@ -107,11 +107,8 @@ export default function App() {
     setFormType(null);
   }
 
-  async function addTrip({ title, vehicle, crew }) {
-    const saved = await api.createTrip(session.token, session.unit.unitId, {
-      incidentType: title.trim(), occurredAt: new Date().toISOString(),
-      details: [vehicle && `Pojazd: ${vehicle}`, crew && `Załoga: ${crew} osób`].filter(Boolean).join(' · ') || undefined,
-    });
+  async function addTrip(payload) {
+    const saved = await api.createTrip(session.token, session.unit.unitId, payload);
     setTrips((current) => [normalizeTrip(saved), ...current]);
     setFormType(null); setActivePage('trips');
   }
@@ -210,6 +207,7 @@ export default function App() {
           {formType ? (
             <EntryFormModal
               type={formType}
+              vehicles={vehicles}
               onClose={() => setFormType(null)}
               onSubmit={submitByType[formType]}
             />

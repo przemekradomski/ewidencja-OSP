@@ -36,6 +36,7 @@ async fn migrate(db:&PgPool)->Result<(), sqlx::Error>{
         sqlx::raw_sql(include_str!("../../src/main/resources/db/migration/V2__admin_and_birth_date.sql")).execute(db).await?;
         sqlx::raw_sql(include_str!("../../src/main/resources/db/migration/V3__roles_and_permissions.sql")).execute(db).await?;
         sqlx::raw_sql(include_str!("../../src/main/resources/db/migration/V4__fuel_cards_work_days_settlements.sql")).execute(db).await?;
+        sqlx::raw_sql(include_str!("../../src/main/resources/db/migration/V5__trip_details.sql")).execute(db).await?;
     } else {
         let has_birth:bool=sqlx::query_scalar("SELECT EXISTS(SELECT 1 FROM information_schema.columns WHERE table_name='users' AND column_name='birth_date')").fetch_one(db).await?;
         if !has_birth {
@@ -44,6 +45,8 @@ async fn migrate(db:&PgPool)->Result<(), sqlx::Error>{
         sqlx::raw_sql(include_str!("../../src/main/resources/db/migration/V3__roles_and_permissions.sql")).execute(db).await?;
         // Ensure new tables exist (idempotent).
         sqlx::raw_sql(include_str!("../../src/main/resources/db/migration/V4__fuel_cards_work_days_settlements.sql")).execute(db).await?;
+        // Trip details columns for alarm dispatches (idempotent).
+        sqlx::raw_sql(include_str!("../../src/main/resources/db/migration/V5__trip_details.sql")).execute(db).await?;
     }
     Ok(())
 }

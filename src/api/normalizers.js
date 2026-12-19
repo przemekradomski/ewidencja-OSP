@@ -31,11 +31,23 @@ export function normalizeTrip(trip) {
   const incidentType = trip.incidentType || 'Wyjazd alarmowy';
   const type = incidentType.toLocaleLowerCase('pl-PL');
   const kind = type.includes('pożar') ? 'fire'
-    : type.includes('medycz') || type.includes('zachor') ? 'medical'
+    : type.includes('zagrożenie') ? 'hazard'
       : type.includes('fałszy') ? 'falseAlarm'
-        : type.includes('drzew') || type.includes('wiatr') ? 'wind'
-          : type.includes('koliz') || type.includes('wypad') ? 'car' : 'other';
+        : type.includes('zabezpieczenie') ? 'security'
+          : type.includes('medycz') || type.includes('zachor') ? 'medical'
+            : type.includes('drzew') || type.includes('wiatr') ? 'wind'
+              : type.includes('koliz') || type.includes('wypad') ? 'car' : 'other';
   const status = trip.status === 'COMPLETED' ? 'Zakończony' : trip.status === 'CANCELLED' ? 'Odwołany' : 'W toku';
+  const departedAt = safeDate(trip.departedAt);
+  const returnedAt = safeDate(trip.returnedAt);
+  const timeRange = departedAt && returnedAt
+    ? `${timeFormatter.format(departedAt)}–${timeFormatter.format(returnedAt)}`
+    : '';
+  const crew = [
+    trip.driverName && `Kierowca: ${trip.driverName}`,
+    trip.commanderName && `Dowódca: ${trip.commanderName}`,
+    Array.isArray(trip.rescuers) && trip.rescuers.length && `Ratownicy: ${trip.rescuers.join(', ')}`,
+  ].filter(Boolean).join(' · ');
 
   return {
     id: trip.id,
@@ -45,7 +57,7 @@ export function normalizeTrip(trip) {
     time: occurredAt
       ? new Intl.DateTimeFormat('pl-PL', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }).format(occurredAt)
       : '',
-    details: [trip.address, trip.details, status].filter(Boolean).join(' · '),
+    details: [trip.location || trip.address, timeRange, crew, status].filter(Boolean).join(' · '),
     completed: trip.status === 'COMPLETED' || trip.status === 'CANCELLED',
   };
 }
